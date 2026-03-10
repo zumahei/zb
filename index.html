@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Zumahe English Pro - Official Edition</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        /* 1. PROFESSIONAL RANG TIZIMI (THEME) */
+        :root {
+            --primary: #00d2ff;
+            --secondary: #bc13fe;
+            --accent: #ffd700;
+            --bg-dark: #05050a;
+            --bg-card: rgba(255, 255, 255, 0.06);
+            --sakura: #ffb7c5;
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --success: #00ff88;
+            --error: #ff4444;
+        }
+
+        /* 2. ASOSIY STIL */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0; padding: 0;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        /* 3. SAKURA ANIMATSIYASI (ADVANCED) */
+        #sakura-stage {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1; overflow: hidden;
+        }
+        .sakura-petal {
+            position: absolute; background: var(--sakura);
+            border-radius: 100% 0 100% 100%;
+            opacity: 0.7; transform-origin: center;
+            filter: drop-shadow(0 0 2px rgba(255, 183, 197, 0.8));
+        }
+
+        /* 4. HEADER PANEL */
+        .top-bar {
+            display: none; width: 100%; padding: 15px;
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(5, 5, 10, 0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            justify-content: space-around;
+        }
+        .stat-badge {
+            border: 1.5px solid var(--primary);
+            padding: 6px 15px; border-radius: 20px;
+            font-size: 14px; font-weight: 800;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.2);
+            display: flex; align-items: center; gap: 5px;
+        }
+        .q-badge { border-color: var(--accent); color: var(--accent); }
+
+        /* 5. INTERFEYS ELEMENTLARI */
+        .container {
+            width: 90%; max-width: 450px; margin-top: 40px;
+            z-index: 10; position: relative;
+        }
+        .view { display: none; flex-direction: column; text-align: center; }
+        .view.active { display: flex; animation: slideUp 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28); }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .main-btn {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            color: white; padding: 18px; margin: 10px 0;
+            border-radius: 16px; font-size: 16px; font-weight: 700;
+            cursor: pointer; transition: all 0.3s ease;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .main-btn:hover { background: rgba(0, 210, 255, 0.1); transform: translateY(-2px); }
+        .main-btn:active { transform: scale(0.96); }
+
+        .profile-btn { border-color: var(--secondary); color: var(--secondary); }
+        
+        .input-field {
+            background: rgba(255,255,255,0.05);
+            border: 1.5px solid rgba(255,255,255,0.2);
+            padding: 18px; border-radius: 14px;
+            color: white; font-size: 18px; text-align: center;
+            margin-bottom: 20px; outline: none; transition: 0.3s;
+        }
+        .input-field:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(0, 210, 255, 0.3); }
+
+        /* 6. PROFIL VA REYTING JADVALLARI */
+        .card {
+            background: var(--bg-card); border-radius: 24px;
+            padding: 25px; border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        .rank-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .rank-number { font-weight: 900; color: var(--accent); margin-right: 10px; }
+        
+        /* 7. G'ALABA QUTISI */
+        .win-card {
+            background: linear-gradient(135deg, #f39c12, #e74c3c);
+            padding: 40px 20px; border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(231, 76, 60, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sakura-stage"></div>
+
+    <div class="top-bar" id="ui-top-bar">
+        <div class="stat-badge">ŽÉ: <span id="val-ze">0</span></div>
+        <div class="stat-badge">XP: <span id="val-xp">0</span></div>
+        <div class="stat-badge q-badge">Savol: <span id="val-q-idx">1/50</span></div>
+    </div>
+
+    <div class="container">
+        <div id="view-reg" class="view">
+            <h1 style="font-size: 32px; margin-bottom: 5px;">ZUMAHE ENGLISH</h1>
+            <p style="color: var(--text-dim); margin-bottom: 30px;">Professional darajadagi ta'lim</p>
+            <div class="card">
+                <p>Ismingizni kiriting:</p>
+                <input type="text" id="in-user-name" class="input-field" placeholder="Masalan: Jo'rabek">
+                <button class="main-btn" id="btn-reg-submit" style="width: 100%;">Ro'yxatdan o'tish</button>
+            </div>
+        </div>
+
+        <div id="view-menu" class="view">
+            <h2 style="color: var(--primary);">ASOSIY MENYU</h2>
+            <button class="main-btn" onclick="app.startQuiz()">Ingliz tilidan test</button>
+            <button class="main-btn" onclick="app.navigate('view-market')">Market</button>
+            <button class="main-btn" onclick="app.loadLeaderboard()">Statistika</button>
+            <button class="main-btn profile-btn" onclick="app.showProfile()">Mening Profilim 👤</button>
+            <p style="font-size: 10px; color: #444; margin-top: 20px;">Versiya: 2.1.0 Pro</p>
+        </div>
+
+        <div id="view-profile" class="view">
+            <h2 style="color: var(--secondary);">PROFIL</h2>
+            <div class="card" id="profile-content">
+                <div style="font-size: 60px; margin-bottom: 10px;">🛡️</div>
+                <h3 id="prof-name" style="font-size: 24px; margin: 5px 0;">--</h3>
+                <p id="prof-id" style="color: var(--primary); font-weight: bold; letter-spacing: 2px;">ID: --</p>
+                <div style="display: flex; justify-content: space-around; border-top: 1px solid #333; padding-top: 20px; margin-top: 20px;">
+                    <div><small>JAMII XP</small><br><b id="prof-xp" style="font-size: 20px; color: var(--accent);">0</b></div>
+                    <div><small>ŽÉ COINS</small><br><b id="prof-ze" style="font-size: 20px; color: var(--primary);">0</b></div>
+                </div>
+            </div>
+            <button class="main-btn" onclick="app.navigate('view-menu')">Orqaga</button>
+        </div>
+
+        <div id="view-quiz" class="view">
+            <div style="margin-bottom: 20px;" id="quiz-progress-bar"></div>
+            <h2 id="quiz-word" style="font-size: 42px; margin: 30px 0; letter-spacing: 1px;">Word</h2>
+            <input type="text" id="in-quiz-answer" class="input-field" placeholder="Tarjimasini yozing...">
+            <button class="main-btn" id="btn-quiz-confirm">Tasdiqlash</button>
+        </div>
+
+        <div id="view-win" class="view">
+            <div class="win-card">
+                <h2 style="margin: 0;">Wow! 😁</h2>
+                <p style="font-size: 20px; font-weight: 700;">Siz eng aqlli odamsiz!</p>
+                <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 15px; margin: 20px 0;">
+                    <span id="win-time-label">Vaqt: 00:00</span>
+                </div>
+            </div>
+            <button class="main-btn" style="margin-top: 30px;" onclick="location.reload()">Bosh sahifaga qaytish</button>
+        </div>
+
+        <div id="view-stats" class="view">
+            <h2>ONLINE REYTING</h2>
+            <div class="card" id="leaderboard-list">Yuklanmoqda...</div>
+            <button class="main-btn" onclick="app.navigate('view-menu')">Orqaga</button>
+        </div>
+
+        <div id="view-market" class="view">
+            <h2>BOOSTER MARKET</h2>
+            <p style="color: var(--text-dim);">ŽÉ tangalariga XP ko'paytirgichlar sotib oling</p>
+            <div class="card">
+                <button class="main-btn" onclick="app.buyBoost(20, 180)">20 ŽÉ = 2x XP (3 min)</button>
+                <button class="main-btn" onclick="app.buyBoost(50, 480)">50 ŽÉ = 2x XP (8 min)</button>
+            </div>
+            <button class="main-btn" onclick="app.navigate('view-menu')">Orqaga</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-app.js";
+        import { getDatabase, ref, set, get, update, onValue, child } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC-tl_-UIFBM_1sjIbxCg3kQUPiXKFACDE",
+            authDomain: "zumahei.firebaseapp.com",
+            projectId: "zumahei",
+            storageBucket: "zumahei.firebasestorage.app",
+            messagingSenderId: "1054782148902",
+            appId: "1:1054782148902:web:ed1be4fedbd8089271b1e7",
+            databaseURL: "https://zumahei-default-rtdb.firebaseio.com"
+        };
+
+        const fApp = initializeApp(firebaseConfig);
+        const db = getDatabase(fApp);
+
+        // O'yin so'zlari (50 ta)
+        const wordBank = [
+            {en: "Apple", uz: "olma"}, {en: "Book", uz: "kitob"}, {en: "Sun", uz: "quyosh"},
+            {en: "Moon", uz: "oy"}, {en: "Water", uz: "suv"}, {en: "Fire", uz: "olov"},
+            {en: "School", uz: "maktab"}, {en: "Teacher", uz: "o'qituvchi"}, {en: "Friend", uz: "do'st"},
+            {en: "Family", uz: "oila"}, {en: "House", uz: "uy"}, {en: "Car", uz: "mashina"},
+            {en: "Road", uz: "yo'l"}, {en: "Sky", uz: "osmon"}, {en: "Mountain", uz: "tog'"},
+            {en: "Sea", uz: "dengiz"}, {en: "Hand", uz: "qo'l"}, {en: "Eye", uz: "ko'z"},
+            {en: "Time", uz: "vaqt"}, {en: "Day", uz: "kun"}, {en: "Night", uz: "tun"},
+            {en: "Food", uz: "ovqat"}, {en: "Milk", uz: "sut"}, {en: "Bread", uz: "non"},
+            {en: "Cold", uz: "sovuq"}, {en: "Hot", uz: "issiq"}, {en: "Big", uz: "katta"},
+            {en: "Small", uz: "kichik"}, {en: "Good", uz: "yaxshi"}, {en: "Bad", uz: "yomon"},
+            {en: "Life", uz: "hayot"}, {en: "Heart", uz: "yurak"}, {en: "Work", uz: "ish"},
+            {en: "Play", uz: "o'yin"}, {en: "Bird", uz: "qush"}, {en: "Dog", uz: "it"},
+            {en: "Cat", uz: "mushuk"}, {en: "Tree", uz: "daraxt"}, {en: "Flower", uz: "gul"},
+            {en: "City", uz: "shahar"}, {en: "World", uz: "dunyo"}, {en: "Paper", uz: "qog'oz"},
+            {en: "Money", uz: "pul"}, {en: "Power", uz: "kuch"}, {en: "Love", uz: "sevgi"},
+            {en: "Green", uz: "yashil"}, {en: "Red", uz: "qizil"}, {en: "Blue", uz: "ko'k"},
+            {en: "White", uz: "oq"}, {en: "Black", uz: "qora"}
+        ];
+
+        // O'yin Ob'yekti (Class-based logic)
+        window.app = {
+            user: { name: localStorage.getItem('z_user') || "", id: "--", xp: 0, ze: 0 },
+            currentQ: 0,
+            startTime: 0,
+            activeBoost: 0,
+
+            init() {
+                this.sakuraEngine();
+                this.checkAuth();
+                this.setupEvents();
+            },
+
+            sakuraEngine() {
+                const stage = document.getElementById('sakura-stage');
+                setInterval(() => {
+                    const petal = document.createElement('div');
+                    petal.className = 'sakura-petal';
+                    const size = Math.random() * 8 + 6;
+                    petal.style.width = size + 'px';
+                    petal.style.height = size + 'px';
+                    petal.style.left = Math.random() * 100 + 'vw';
+                    
+                    const duration = Math.random() * 6 + 10;
+                    const sway = Math.random() * 100 - 50;
+                    
+                    petal.animate([
+                        { transform: `translateY(-10px) rotate(0deg) translateX(0px)`, opacity: 0 },
+                        { opacity: 0.8, offset: 0.1 },
+                        { transform: `translateY(105vh) rotate(720deg) translateX(${sway}px)`, opacity: 0 }
+                    ], { duration: duration * 1000, easing: 'linear' });
+
+                    stage.appendChild(petal);
+                    setTimeout(() => petal.remove(), duration * 1000);
+                }, 400);
+            },
+
+            async checkAuth() {
+                if (this.user.name) {
+                    const snap = await get(child(ref(db), `users/${this.user.name}`));
+                    if (snap.exists()) {
+                        Object.assign(this.user, snap.val());
+                        this.updateUI();
+                        this.navigate('view-menu');
+                    } else { this.navigate('view-reg'); }
+                } else { this.navigate('view-reg'); }
+            },
+
+            setupEvents() {
+                document.getElementById('btn-reg-submit').onclick = () => this.handleReg();
+                document.getElementById('btn-quiz-confirm').onclick = () => this.checkAnswer();
+                document.getElementById('in-quiz-answer').onkeypress = (e) => { if(e.key === 'Enter') this.checkAnswer(); };
+            },
+
+            async handleReg() {
+                const n = document.getElementById('in-user-name').value.trim();
+                if(!n) return alert("Ismni kiriting!");
+                const countSnap = await get(child(ref(db), 'stats/totalUsers'));
+                const newId = (countSnap.val() || 0) + 1;
+                const formattedId = "Z-" + newId.toString().padStart(4, '0');
+                
+                await set(ref(db, 'users/' + n), { name: n, id: formattedId, xp: 0, ze: 0 });
+                await set(ref(db, 'stats/totalUsers'), newId);
+                
+                this.user = { name: n, id: formattedId, xp: 0, ze: 0 };
+                localStorage.setItem('z_user', n);
+                this.navigate('view-menu');
+            },
+
+            navigate(id) {
+                document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+                document.getElementById('ui-top-bar').style.display = 
+                    (id === 'view-quiz' || id === 'view-market' || id === 'view-menu' || id === 'view-stats') ? 'flex' : 'none';
+            },
+
+            updateUI() {
+                document.getElementById('val-ze').innerText = this.user.ze.toFixed(1);
+                document.getElementById('val-xp').innerText = Math.floor(this.user.xp);
+                document.getElementById('val-q-idx').innerText = `${this.currentQ + 1}/50`;
+            },
+
+            startQuiz() {
+                this.currentQ = 0;
+                this.startTime = Date.now();
+                this.updateUI();
+                this.renderQuestion();
+                this.navigate('view-quiz');
+            },
+
+            renderQuestion() {
+                document.getElementById('quiz-word').innerText = wordBank[this.currentQ].en;
+                document.getElementById('in-quiz-answer').value = "";
+                document.getElementById('in-quiz-answer').focus();
+            },
+
+            checkAnswer() {
+                const ans = document.getElementById('in-quiz-answer').value.toLowerCase().trim();
+                if(ans === wordBank[this.currentQ].uz) {
+                    this.user.ze += 0.5;
+                    this.user.xp += (this.activeBoost > Date.now()) ? 50 : 25;
+                    this.currentQ++;
+                    this.updateUI();
+                    if(this.currentQ >= 50) this.handleWin(); else this.renderQuestion();
+                    this.sync();
+                } else {
+                    alert("Xato! To'g'ri javob: " + wordBank[this.currentQ].uz);
+                }
+            },
+
+            handleWin() {
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                const time = Math.floor((Date.now() - this.startTime)/1000);
+                document.getElementById('win-time-label').innerText = `Vaqt: ${Math.floor(time/60)}:${(time%60).toString().padStart(2,'0')}`;
+                this.navigate('view-win');
+            },
+
+            showProfile() {
+                document.getElementById('prof-name').innerText = this.user.name;
+                document.getElementById('prof-id').innerText = "ID: " + this.user.id;
+                document.getElementById('prof-xp').innerText = Math.floor(this.user.xp);
+                document.getElementById('prof-ze').innerText = this.user.ze.toFixed(1);
+                this.navigate('view-profile');
+            },
+
+            loadLeaderboard() {
+                this.navigate('view-stats');
+                const list = document.getElementById('leaderboard-list');
+                list.innerHTML = "Yuklanmoqda...";
+                onValue(ref(db, 'users'), (s) => {
+                    const data = s.val();
+                    if(data) {
+                        const sorted = Object.values(data).sort((a,b) => b.xp - a.xp).slice(0, 10);
+                        list.innerHTML = sorted.map((u, i) => `
+                            <div class="rank-item">
+                                <span><span class="rank-number">#${i+1}</span> ${u.name}</span>
+                                <b style="color:var(--accent)">${Math.floor(u.xp)} XP</b>
+                            </div>
+                        `).join('');
+                    }
+                }, { onlyOnce: true });
+            },
+
+            sync() {
+                update(ref(db, 'users/' + this.user.name), { xp: this.user.xp, ze: this.user.ze });
+            },
+
+            buyBoost(price, seconds) {
+                if(this.user.ze >= price) {
+                    this.user.ze -= price;
+                    this.activeBoost = Date.now() + (seconds * 1000);
+                    this.updateUI(); this.sync();
+                    alert("Boost faollashdi! 2x XP yig'ishingiz mumkin.");
+                } else { alert("ŽÉ yetarli emas!"); }
+            }
+        };
+
+        app.init();
+    </script>
+</body>
+</html>
